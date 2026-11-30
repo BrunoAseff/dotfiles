@@ -34,7 +34,6 @@ alias l='ls -CF'
 # Add an "alert" alias for long running commands.  Use like so:  sleep 10; alert
 alias alert='notify-send --urgency=low -i "$([ $? = 0 ] && echo terminal || echo error)" "$(history|tail -n1|sed -e '\''s/^\s*[0-9]\+\s*//;s/[;&|]\s*alert$//'\'')"'
 
-[ -f ~/.bash_aliases ] && . ~/.bash_aliases
 
 # ── Completion ───────────────────────────────────────────────────────────────
 if ! shopt -oq posix; then
@@ -72,6 +71,9 @@ path_prepend "$PNPM_HOME"
 
 export PATH
 unset -f path_prepend path_append
+
+# Aliases come after PATH so their `command -v` guards can see tools in ~/.local/bin
+[ -f ~/.bash_aliases ] && . ~/.bash_aliases
 
 # ── Prompt ───────────────────────────────────────────────────────────────────
 if command -v starship >/dev/null 2>&1; then

@@ -1,0 +1,21 @@
+[user]
+	name = Bruno Aseff
+	# email lives in ~/.gitconfig.local (see git/gitconfig.local.example)
+
+[init]
+	defaultBranch = main
+
+[core]
+	excludesFile = ~/.config/git/ignore
+
+# GitHub auth through the gh CLI (run `gh auth login` once per machine)
+[credential "https://github.com"]
+	helper =
+	helper = !/usr/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !/usr/bin/gh auth git-credential
+
+# Machine/identity-specific settings (email, signing key…). Not tracked.
+[include]
+	path = ~/.gitconfig.local

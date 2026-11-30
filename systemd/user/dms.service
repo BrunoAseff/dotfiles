@@ -1,0 +1,33 @@
+# Dux Shell (DMS) — started ONLY by niri: linked via niri.service.wants/, no [Install]
+# section, so it can never be enabled for graphical-session.target (which GNOME also uses).
+# Based on upstream assets/systemd/dms.service (v2.1.2), with the binary in ~/.local/bin.
+[Unit]
+Description=Dux Shell (DMS) for niri
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+Before=tray.target
+
+[Service]
+Type=notify
+BusName=org.freedesktop.Notifications
+NotifyAccess=main
+Environment=QS_DISABLE_CRASH_HANDLER=1
+# Same session-scoped vars as niri's environment {} block, for apps launched from the Dux launcher
+Environment=XDG_CURRENT_DESKTOP=niri
+Environment=QT_QPA_PLATFORM=wayland
+Environment=QT_QPA_PLATFORMTHEME=gtk3
+Environment=QT_QPA_PLATFORMTHEME_QT6=gtk3
+Environment=ELECTRON_OZONE_PLATFORM_HINT=auto
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+# Hide Ubuntu's update-notifier tray icons from the Dux bar (niri only; GNOME unaffected)
+Environment=DMS_HIDE_TRAYIDS=software-update-available,livepatch,unattended-upgrade
+ExecStart=%h/.local/bin/dms run --session
+ExecReload=/bin/kill -USR1 $MAINPID
+LimitNOFILE=16384:infinity
+Restart=on-failure
+RestartForceExitStatus=TEMPFAIL
+SuccessExitStatus=TEMPFAIL
+RestartSec=1.23
+TimeoutStartSec=90s
+TimeoutStopSec=10

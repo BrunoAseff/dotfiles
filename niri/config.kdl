@@ -1,0 +1,302 @@
+// niri config — second session alongside GNOME. Everything here only affects the niri session.
+// Docs: https://niri-wm.github.io/niri/  ·  Dux: https://duxlabs.dev/docs/dms/compositors
+// Dux Shell (DMS) is started by ~/.config/systemd/user/dms.service, linked into niri.service.wants/
+// (Dux's recommended niri method), so there is no spawn-at-startup for it here.
+
+config-notification {
+    disable-failed
+}
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+prefer-no-csd
+screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+
+// ── Session-scoped environment (applies only to processes niri spawns) ──────────
+// The same vars are set in dms.service for apps launched from the Dux launcher.
+environment {
+    XDG_CURRENT_DESKTOP "niri"
+    QT_QPA_PLATFORM "wayland"
+    QT_QPA_PLATFORMTHEME "gtk3"
+    QT_QPA_PLATFORMTHEME_QT6 "gtk3"
+    ELECTRON_OZONE_PLATFORM_HINT "auto"
+}
+
+// ── Input (mirrors your GNOME settings: br layout, 500 ms delay, ~33/s repeat) ──
+input {
+    keyboard {
+        xkb {
+            layout "br"
+        }
+        repeat-delay 500
+        repeat-rate 33
+        numlock
+    }
+    mouse {
+        accel-profile "adaptive"
+    }
+    focus-follows-mouse max-scroll-amount="0%"
+}
+
+// ── Monitors (same arrangement as GNOME: HDMI on the left, ultrawide on the right) ──
+output "HDMI-A-2" {
+    mode "1920x1080@60.000"
+    position x=0 y=0
+}
+output "DP-1" {
+    mode "2560x1080@74.991"
+    position x=1920 y=0
+    focus-at-startup
+}
+
+cursor {
+    xcursor-theme "Adwaita"
+    xcursor-size 24
+}
+
+gestures {
+    hot-corners {
+        off
+    }
+}
+
+// ── Layout (Dux overrides gaps/radius/colors via dms/layout.kdl + dms/colors.kdl) ──
+layout {
+    gaps 8
+    center-focused-column "never"
+    background-color "transparent"   // lets Dux put the wallpaper behind the overview
+
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+        proportion 1.0
+    }
+    default-column-width { proportion 0.5; }
+
+    focus-ring {
+        width 2
+    }
+    border {
+        off
+    }
+    shadow {
+        softness 30
+        spread 5
+        offset x=0 y=5
+        color "#0007"
+    }
+}
+
+overview {
+    workspace-shadow {
+        off
+    }
+}
+
+// Instant workspace switching (like your GNOME setup); other animations stay on
+animations {
+    workspace-switch {
+        off
+    }
+}
+
+// ── Dux layer rules (from Dux docs) ────────────────────────────────────────────
+layer-rule {
+    match namespace="^quickshell$"
+    place-within-backdrop true
+}
+layer-rule {
+    match namespace="dms:blurwallpaper"
+    place-within-backdrop true
+}
+
+// ── Window rules (from Dux's stock niri config) ────────────────────────────────
+window-rule {
+    geometry-corner-radius 12
+    clip-to-geometry true
+}
+window-rule {
+    match app-id=r#"^org\.gnome\."#
+    draw-border-with-background false
+}
+window-rule {
+    match app-id=r#"^gnome-control-center$"#
+    match app-id=r#"^pavucontrol$"#
+    match app-id=r#"^nm-connection-editor$"#
+    default-column-width { proportion 0.5; }
+    open-floating false
+}
+window-rule {
+    match app-id=r#"^org\.gnome\.Calculator$"#
+    match app-id=r#"^blueman-manager$"#
+    match app-id=r#"^xdg-desktop-portal$"#
+    match app-id=r#"^org\.kde\.kdeconnect"#
+    open-floating true
+}
+// Quick Capture editor: open big and focused instead of a half-width column
+window-rule {
+    match app-id=r#"^dev\.duxlabs\.shell$"# title=r#"^Quick Capture$"#
+    open-maximized true
+    open-focused true
+}
+window-rule {
+    match app-id=r#"^steam$"# title=r#"^notificationtoasts_\d+_desktop$"#
+    default-floating-position x=10 y=10 relative-to="bottom-right"
+    open-focused false
+}
+window-rule {
+    match app-id="com.mitchellh.ghostty"
+    draw-border-with-background false
+}
+window-rule {
+    match app-id=r#"firefox$"# title="^Picture-in-Picture$"
+    match app-id="zoom"
+    open-floating true
+}
+
+// Alt+Tab window switcher (from Dux's stock config)
+recent-windows {
+    binds {
+        Alt+Tab         { next-window scope="output"; }
+        Alt+Shift+Tab   { previous-window scope="output"; }
+        Alt+grave       { next-window filter="app-id"; }
+        Alt+Shift+grave { previous-window filter="app-id"; }
+    }
+}
+
+// Dux-managed files (written by Dux at runtime; optional so niri starts without them).
+// binds-next.kdl adds Mod+Shift+Slash = Dux keybind cheatsheet; it comes before the binds
+// below so they win. dms/binds.kdl is deliberately NOT included: your binds live here.
+include optional=true "dms/colors.kdl"
+include optional=true "dms/layout.kdl"
+include optional=true "dms/alttab.kdl"
+include optional=true "dms/outputs.kdl"
+include optional=true "dms/cursor.kdl"
+include optional=true "dms/binds-next.kdl"
+
+binds {
+    // ── Dux Shell ──────────────────────────────────────────────────────────────
+    Mod+Space hotkey-overlay-title="Launcher" { spawn "dms" "ipc" "call" "launcher" "toggle"; }
+    Mod+S hotkey-overlay-title="Control Center" { spawn "dms" "ipc" "call" "control-center" "toggle"; }
+    Mod+N hotkey-overlay-title="Notification Center" { spawn "dms" "ipc" "call" "notifications" "toggle"; }
+    Mod+Alt+L allow-when-locked=false hotkey-overlay-title="Lock Screen" { spawn "dms" "ipc" "call" "lock" "lock"; }
+    Mod+Escape hotkey-overlay-title="Power Menu" { spawn "dms" "ipc" "call" "powermenu" "toggle"; }
+    Mod+Comma hotkey-overlay-title="Dux Settings" { spawn "dms" "ipc" "call" "settings" "focusOrToggle"; }
+    Mod+D hotkey-overlay-title="Dashboard" { spawn "dms" "ipc" "call" "dash" "toggle" ""; }
+    Mod+Y hotkey-overlay-title="Wallpaper Carousel" { spawn "dms" "ipc" "call" "wallpaperCarousel" "toggle"; }
+    Ctrl+Alt+Delete hotkey-overlay-title="Task Manager" { spawn "dms" "ipc" "call" "processlist" "focusOrToggle"; }
+
+    // ── Apps ───────────────────────────────────────────────────────────────────
+    // Ghostty gets an extra niri-only config file with the wallpaper colors.
+    Mod+Return hotkey-overlay-title="Terminal (Ghostty)" { spawn "ghostty" "--config-file=?~/.config/ghostty/niri.conf"; }
+    Mod+T hotkey-overlay-title=null { spawn "ghostty" "--config-file=?~/.config/ghostty/niri.conf"; }
+
+    // ── Focus: Mod+H/J/K/L (and arrows) ───────────────────────────────────────
+    Mod+H     { focus-column-left; }
+    Mod+L     { focus-column-right; }
+    Mod+J     { focus-window-or-workspace-down; }
+    Mod+K     { focus-window-or-workspace-up; }
+    Mod+Left  { focus-column-left; }
+    Mod+Right { focus-column-right; }
+    Mod+Down  { focus-window-or-workspace-down; }
+    Mod+Up    { focus-window-or-workspace-up; }
+    Mod+Home  { focus-column-first; }
+    Mod+End   { focus-column-last; }
+
+    // ── Move: Mod+Shift+H/J/K/L (and arrows) ──────────────────────────────────
+    Mod+Shift+H     { move-column-left; }
+    Mod+Shift+L     { move-column-right; }
+    Mod+Shift+J     { move-window-down-or-to-workspace-down; }
+    Mod+Shift+K     { move-window-up-or-to-workspace-up; }
+    Mod+Shift+Left  { move-column-left; }
+    Mod+Shift+Right { move-column-right; }
+    Mod+Shift+Down  { move-window-down-or-to-workspace-down; }
+    Mod+Shift+Up    { move-window-up-or-to-workspace-up; }
+
+    // ── Monitors: Mod+Ctrl = focus, Mod+Shift+Ctrl = move column there ────────
+    Mod+Ctrl+H       { focus-monitor-left; }
+    Mod+Ctrl+L       { focus-monitor-right; }
+    Mod+Shift+Ctrl+H { move-column-to-monitor-left; }
+    Mod+Shift+Ctrl+L { move-column-to-monitor-right; }
+
+    // ── Workspaces: Ctrl+N focus, Ctrl+Shift+N move window ─────────────────────
+    // Note: these replace Ctrl+1..9 inside apps (e.g. browser tab switching) in niri.
+    Ctrl+1 { focus-workspace 1; }
+    Ctrl+2 { focus-workspace 2; }
+    Ctrl+3 { focus-workspace 3; }
+    Ctrl+4 { focus-workspace 4; }
+    Ctrl+5 { focus-workspace 5; }
+    Ctrl+6 { focus-workspace 6; }
+    Ctrl+7 { focus-workspace 7; }
+    Ctrl+8 { focus-workspace 8; }
+    Ctrl+9 { focus-workspace 9; }
+    Ctrl+Shift+1 { move-column-to-workspace 1; }
+    Ctrl+Shift+2 { move-column-to-workspace 2; }
+    Ctrl+Shift+3 { move-column-to-workspace 3; }
+    Ctrl+Shift+4 { move-column-to-workspace 4; }
+    Ctrl+Shift+5 { move-column-to-workspace 5; }
+    Ctrl+Shift+6 { move-column-to-workspace 6; }
+    Ctrl+Shift+7 { move-column-to-workspace 7; }
+    Ctrl+Shift+8 { move-column-to-workspace 8; }
+    Ctrl+Shift+9 { move-column-to-workspace 9; }
+    Mod+U { focus-workspace-down; }
+    Mod+I { focus-workspace-up; }
+    Mod+Shift+U { move-column-to-workspace-down; }
+    Mod+Shift+I { move-column-to-workspace-up; }
+    Mod+Tab { focus-workspace-previous; }
+    Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollUp   cooldown-ms=150 { focus-workspace-up; }
+
+    // ── Columns & windows ─────────────────────────────────────────────────────
+    Mod+R       { switch-preset-column-width; }
+    Mod+Shift+R { switch-preset-column-width-back; }
+    Mod+Minus   { set-column-width "-10%"; }
+    Mod+Equal   { set-column-width "+10%"; }
+    Mod+Shift+Minus { set-window-height "-10%"; }
+    Mod+Shift+Equal { set-window-height "+10%"; }
+    Mod+F       { maximize-column; }
+    Mod+Shift+F { fullscreen-window; }
+    Mod+M       { maximize-window-to-edges; }
+    Mod+C       { center-column; }
+    Mod+BracketLeft  { consume-or-expel-window-left; }
+    Mod+BracketRight { consume-or-expel-window-right; }
+    Mod+W       { toggle-column-tabbed-display; }
+    Mod+Shift+Space { toggle-window-floating; }
+    Mod+Ctrl+Space  { switch-focus-between-floating-and-tiling; }
+    Mod+Q repeat=false { close-window; }
+    Mod+O repeat=false { toggle-overview; }
+
+    // ── Screenshots: Quick Capture plugin (select, then annotate/edit; Enter saves/copies) ──
+    Print       hotkey-overlay-title="Screenshot + editor" { spawn "dms" "ipc" "call" "quickCapture" "screenshot" "full" "edit"; }
+    Ctrl+Print  hotkey-overlay-title="Select area, then editor" { spawn "dms" "ipc" "call" "quickCapture" "screenshot" "region" "edit"; }
+    Alt+Print   hotkey-overlay-title="Screenshot window + edit" { spawn "dms" "ipc" "call" "quickCapture" "screenshot" "window" "edit"; }
+    Mod+Shift+S hotkey-overlay-title=null { spawn "dms" "ipc" "call" "quickCapture" "screenshot" "full" "edit"; }
+    Mod+Alt+R hotkey-overlay-title="Record screen (toggle)" { spawn "dms" "ipc" "call" "quickCapture" "recordToggle"; }
+    // niri's own quick screenshot (no editor) is still on Shift+Print
+    Shift+Print { screenshot; }
+
+    // ── Volume / media keys (through Dux for the on-screen display) ───────────
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "increment" "5"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "decrement" "5"; }
+    XF86AudioMute        allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "mute"; }
+    XF86AudioMicMute     allow-when-locked=true { spawn "dms" "ipc" "call" "mic" "mute"; }
+    XF86AudioPlay        allow-when-locked=true { spawn "dms" "ipc" "call" "mpris" "playPause"; }
+    XF86AudioPause       allow-when-locked=true { spawn "dms" "ipc" "call" "mpris" "playPause"; }
+    XF86AudioStop        allow-when-locked=true { spawn "dms" "ipc" "call" "mpris" "stop"; }
+    XF86AudioNext        allow-when-locked=true { spawn "dms" "ipc" "call" "mpris" "next"; }
+    XF86AudioPrev        allow-when-locked=true { spawn "dms" "ipc" "call" "mpris" "previous"; }
+
+    // ── Session ───────────────────────────────────────────────────────────────
+    Mod+Shift+Slash { show-hotkey-overlay; }
+    Mod+Shift+E { spawn "dms" "ipc" "call" "powermenu" "toggle"; }
+    Mod+Shift+Ctrl+E { quit; }
+    Mod+Shift+P { power-off-monitors; }
+    Mod+Shift+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
+}
+
+debug {
+    honor-xdg-activation-with-invalid-serial
+}

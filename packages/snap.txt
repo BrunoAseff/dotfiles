@@ -1,0 +1,2 @@
+# snaps installed on top of the Ubuntu defaults (firefox, snap-store, firmware-updater…)
+icon-theme-papirus

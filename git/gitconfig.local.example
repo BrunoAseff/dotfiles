@@ -1,0 +1,4 @@
+# Copy to ~/.gitconfig.local and fill in. This file is NOT tracked.
+#   cp ~/Repos/dotfiles/git/gitconfig.local.example ~/.gitconfig.local
+[user]
+	email = you@example.com

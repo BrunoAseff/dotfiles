@@ -118,7 +118,7 @@
   "workbench.statusBar.visible": false,
   "workbench.layoutControl.enabled": false,
   "window.autoDetectColorScheme": true,
-  "workbench.preferredDarkColorTheme": "Min Dark",
+  "workbench.preferredDarkColorTheme": "Ayu Dark",
   "workbench.preferredLightColorTheme": "Oscura Dusk",
   "liveServer.settings.donotShowInfoMsg": true,
   "editor.multiCursorLimit": 50000,
@@ -144,5 +144,7 @@
   },
   "workbench.navigationControl.enabled": false,
   "window.commandCenter": false,
-  "window.menuBarVisibility": "compact"
+  "window.menuBarVisibility": "compact",
+  "go.toolsManagement.autoUpdate": true,
+  "chat.disableAIFeatures": true
 }

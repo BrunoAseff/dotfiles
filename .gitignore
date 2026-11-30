@@ -1,0 +1,3 @@
+# machine-local overrides, never committed
+*.local
+.dotfiles-backup/

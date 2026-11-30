@@ -40,8 +40,14 @@ want repos    && bash scripts/setup-apt-repos.sh
 want packages && bash scripts/install-packages.sh
 want tools    && bash scripts/install-dev-tools.sh
 want link     && bash scripts/link.sh
-want vscode   && { has code && bash scripts/install-vscode-extensions.sh code || warn "VS Code not installed, skipped"; }
-want gnome    && { [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ] && has dconf && bash scripts/gnome.sh load || warn "no GNOME session, skipped"; }
+if want vscode; then
+  if has code; then bash scripts/install-vscode-extensions.sh code
+  else warn "VS Code not installed, skipped"; fi
+fi
+if want gnome; then
+  if [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ] && has dconf; then bash scripts/gnome.sh load
+  else warn "no GNOME session bus or dconf, skipped"; fi
+fi
 want niri     && bash scripts/setup-niri.sh
 
 step "All done. See README.md → 'Manual steps' for what can't be automated."

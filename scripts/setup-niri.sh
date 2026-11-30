@@ -10,6 +10,8 @@ source "$(dirname "$0")/lib.sh"
 DMS_VERSION="${DMS_VERSION:-v2.1.2}"
 SHELL_REPO="https://github.com/duxlabs-dev/dux-shell.git"
 QS_DIR="$HOME/.config/quickshell/dms"
+# dms.service runs %h/.local/bin/dms, so that exact path is the one that counts
+DMS_BIN="$HOME/.local/bin/dms"
 
 step "Checking niri packages"
 for bin in niri xwayland-satellite quickshell matugen; do
@@ -22,26 +24,27 @@ if [ -f "$QS_DIR/shell.qml" ]; then
 else
   tmp="$(mktemp -d)"
   git clone -q --depth 1 --branch "$DMS_VERSION" "$SHELL_REPO" "$tmp/src"
-  ui_dir="$(dirname "$(find "$tmp/src" -maxdepth 3 -name shell.qml -print -quit)")"
-  [ -n "$ui_dir" ] || die "shell.qml not found in $SHELL_REPO"
-  mkdir -p "$(dirname "$QS_DIR")"
-  cp -r "$ui_dir" "$QS_DIR"
+  qml="$(find "$tmp/src" -maxdepth 3 -name shell.qml -print -quit)"
+  [ -n "$qml" ] || die "shell.qml not found in $SHELL_REPO"
+  ui_dir="$(dirname "$qml")"
+  mkdir -p "$QS_DIR"
+  cp -r "$ui_dir/." "$QS_DIR/"
   rm -rf "$tmp"
   ok "installed"
 fi
 
 step "dms CLI"
-if has dms || [ -x "$HOME/.local/bin/dms" ]; then
-  ok "$("$HOME/.local/bin/dms" version 2>/dev/null | head -1 || echo present)"
+if [ -x "$DMS_BIN" ]; then
+  ok "$("$DMS_BIN" version 2>/dev/null | head -1 || echo present)"
 else
   warn "~/.local/bin/dms not found. Download the $DMS_VERSION 'dms' binary from the Dux releases"
   warn "(https://github.com/duxlabs-dev/dux-go/releases or https://duxlabs.dev/docs/dms),"
   warn "put it in ~/.local/bin/dms, chmod +x, and run this script again."
 fi
 
-if [ -x "$HOME/.local/bin/dms" ] && [ -f "$HOME/.config/dms/plugins.lock.json" ]; then
+if [ -x "$DMS_BIN" ] && [ -f "$HOME/.config/dms/plugins.lock.json" ]; then
   step "Restoring DMS plugins from plugins.lock.json"
-  "$HOME/.local/bin/dms" plugins restore "$HOME/.config/dms/plugins.lock.json" || warn "plugin restore failed — try: dms plugins restore"
+  "$DMS_BIN" plugins restore "$HOME/.config/dms/plugins.lock.json" || warn "plugin restore failed — try: dms plugins restore"
 fi
 
 step "systemd user unit"

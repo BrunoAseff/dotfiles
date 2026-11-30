@@ -22,22 +22,39 @@ declare -A PATHS=(
 case "${1:-}" in
   load)
     step "Loading GNOME settings"
+    failed=0
     for name in "${!PATHS[@]}"; do
-      dconf load "${PATHS[$name]}" <"$G/dconf/$name.conf" && ok "$name"
+      if dconf load "${PATHS[$name]}" <"$G/dconf/$name.conf"; then ok "$name"; else warn "$name failed"; failed=1; fi
     done
     # @HOME@ placeholder keeps the username out of the repo
-    sed "s#@HOME@#$HOME#g" "$G/extensions.conf" | dconf load /org/gnome/shell/extensions/ && ok "extension settings"
-    gsettings set org.gnome.shell enabled-extensions "$(cat "$G/enabled-extensions.txt")" && ok "enabled extensions"
+    if sed "s#@HOME@#$HOME#g" "$G/extensions.conf" | dconf load /org/gnome/shell/extensions/; then
+      ok "extension settings"
+    else warn "extension settings failed"; failed=1; fi
+    if gsettings set org.gnome.shell enabled-extensions "$(cat "$G/enabled-extensions.txt")"; then
+      ok "enabled extensions"
+    else warn "enabled extensions failed"; failed=1; fi
+    [ $failed -eq 0 ] || die "some GNOME settings failed to load"
     ;;
   dump)
     step "Dumping GNOME settings into $G"
+    failed=0
+    # Run "$@" into a temp file; replace $dst only if the command succeeded.
+    save() {
+      local dst=$1 label=$2 tmp; shift 2
+      tmp="$(mktemp)"
+      if "$@" >"$tmp"; then mv "$tmp" "$dst" && ok "$label"
+      else rm -f "$tmp"; warn "$label failed, kept the old file"; failed=1; fi
+    }
+    favorites() { local d; d="$(dconf dump /org/gnome/shell/)" || return 1; printf '[/]\n%s\n' "$(grep '^favorite-apps=' <<<"$d")"; }
+    extensions() { local d; d="$(dconf dump /org/gnome/shell/extensions/)" || return 1; sed "s#$HOME/#@HOME@/#g" <<<"$d"; }
     for name in "${!PATHS[@]}"; do
       [ "$name" = shell ] && continue
-      dconf dump "${PATHS[$name]}" >"$G/dconf/$name.conf" && ok "$name"
+      save "$G/dconf/$name.conf" "$name" dconf dump "${PATHS[$name]}"
     done
-    printf '[/]\n%s\n' "$(dconf dump /org/gnome/shell/ | grep '^favorite-apps=')" >"$G/dconf/shell.conf" && ok "shell (dock favorites)"
-    dconf dump /org/gnome/shell/extensions/ | sed "s#$HOME/#@HOME@/#g" >"$G/extensions.conf" && ok "extension settings"
-    gsettings get org.gnome.shell enabled-extensions >"$G/enabled-extensions.txt" && ok "enabled extensions"
+    save "$G/dconf/shell.conf" "shell (dock favorites)" favorites
+    save "$G/extensions.conf" "extension settings" extensions
+    save "$G/enabled-extensions.txt" "enabled extensions" gsettings get org.gnome.shell enabled-extensions
+    [ $failed -eq 0 ] || die "some GNOME settings failed to dump"
     ;;
   *) die "usage: $0 load|dump" ;;
 esac

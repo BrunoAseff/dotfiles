@@ -23,24 +23,46 @@ fi
 step "Codex (portable sections only)"
 if [ -f "$HOME/.codex/config.toml" ]; then
   python3 - "$HOME/.codex/config.toml" codex/config.toml <<'PY'
-import sys
-keep = ("[desktop]", "[desktop.appearance", "[features]")
-out, on = [], True
-for line in open(sys.argv[1]).read().splitlines():
-    if line.startswith("["):
-        on = line.startswith(keep)
-    if on:
-        out.append(line)
+# Parse the TOML (header indentation doesn't matter) and keep only portable settings:
+# top-level scalars, [desktop] minus per-path preferences, and [features].
+import json, sys, tomllib
+data = tomllib.load(open(sys.argv[1], "rb"))
+DROP_DESKTOP = {"open-in-target-preferences"}
+
+def val(v):
+    if isinstance(v, bool): return "true" if v else "false"
+    if isinstance(v, (int, float)): return repr(v)
+    if isinstance(v, str): return json.dumps(v, ensure_ascii=False)
+    if isinstance(v, list): return "[" + ", ".join(val(x) for x in v) + "]"
+    raise TypeError(type(v))
+
+def key(k):
+    return k if k.replace("-", "").replace("_", "").isalnum() else json.dumps(k)
+
+def table(path, t, out):
+    out.append("\n[" + ".".join(key(p) for p in path) + "]")
+    out.extend(f"{key(k)} = {val(v)}" for k, v in t.items() if not isinstance(v, dict))
+    for k, v in t.items():
+        if isinstance(v, dict): table(path + [k], v, out)
+
+out = [f"{key(k)} = {val(v)}" for k, v in data.items() if not isinstance(v, dict)]
+desktop = {k: v for k, v in data.get("desktop", {}).items() if k not in DROP_DESKTOP}
+if desktop: table(["desktop"], desktop, out)
+if "features" in data: table(["features"], data["features"], out)
 hdr = ("# Codex settings — only portable preferences are kept here.\n"
        "# Trusted project paths, MCP servers, plugin state and other machine-specific\n"
        "# sections are intentionally left out.\n")
-open(sys.argv[2], "w").write(hdr + "\n".join(out).rstrip() + "\n")
+open(sys.argv[2], "w").write(hdr + "\n".join(out).strip() + "\n")
 PY
   ok "codex/config.toml"
 fi
 
 step "VS Code extensions"
-has code && code --list-extensions >vscode/extensions.txt && ok "vscode/extensions.txt"
+if has code; then
+  tmp="$(mktemp)"
+  if code --list-extensions >"$tmp"; then mv "$tmp" vscode/extensions.txt && ok "vscode/extensions.txt"
+  else rm -f "$tmp"; warn "code --list-extensions failed, kept vscode/extensions.txt"; fi
+fi
 
 step "GNOME"
 has dconf && "$DOTFILES/scripts/gnome.sh" dump

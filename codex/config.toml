@@ -1,0 +1,34 @@
+# Codex settings — only portable preferences are kept here.
+# Trusted project paths, MCP servers, plugin state and other machine-specific
+# sections are intentionally left out.
+model = "gpt-6.1-sol"
+model_reasoning_effort = "medium"
+service_tier = "default"
+
+[desktop]
+ambient-suggestions-enabled = true
+appearanceDarkCodeThemeId = "oscurange"
+appearanceTheme = "dark"
+conversationDetailMode = "STEPS_COMMANDS"
+external-agent-import-sync-enabled = true
+followUpQueueMode = "queue"
+keepRemoteControlAwakeWhilePluggedIn = true
+usePointerCursors = false
+preventSleepWhileRunning = true
+
+[desktop.appearanceDarkChromeTheme]
+accent = "#f9b98c"
+contrast = 50
+ink = "#e6e6e6"
+opaqueWindows = true
+surface = "#0b0b0f"
+
+[desktop.appearanceDarkChromeTheme.fonts]
+
+[desktop.appearanceDarkChromeTheme.semanticColors]
+diffAdded = "#40c977"
+diffRemoved = "#fa423e"
+skill = "#479ffa"
+
+[features]
+js_repl = false

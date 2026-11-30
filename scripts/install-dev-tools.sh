@@ -14,7 +14,8 @@ if [ ! -s "$NVM_DIR/nvm.sh" ]; then
 fi
 # shellcheck disable=SC1091
 . "$NVM_DIR/nvm.sh"
-nvm install "$NODE_VERSION" >/dev/null && nvm alias default "$NODE_VERSION" >/dev/null
+nvm install "$NODE_VERSION" >/dev/null || die "nvm install $NODE_VERSION failed"
+nvm alias default "$NODE_VERSION" >/dev/null
 ok "node $(node -v)"
 has pnpm || npm install -g pnpm >/dev/null
 ok "pnpm $(pnpm -v)"
@@ -28,6 +29,12 @@ export PATH="$HOME/.local/bin:$PATH"
 has go  || [ -x "$HOME/.local/opt/go/bin/go" ] || webi go
 has lsd || webi lsd
 ok "go + lsd"
+
+step "gopls (used by Claude Code's gopls-lsp plugin)"
+export PATH="$PATH:$HOME/.local/opt/go/bin:/usr/local/go/bin:$HOME/go/bin"
+if has gopls; then ok "already installed"
+elif has go; then go install golang.org/x/tools/gopls@latest && ok "gopls -> ~/go/bin"
+else warn "go not on PATH, gopls skipped"; fi
 
 step "lazydocker"
 if has lazydocker; then ok "already installed"; else

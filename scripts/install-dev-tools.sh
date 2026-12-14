@@ -36,6 +36,13 @@ if has gopls; then ok "already installed"
 elif has go; then go install golang.org/x/tools/gopls@latest && ok "gopls -> ~/go/bin"
 else warn "go not on PATH, gopls skipped"; fi
 
+step "LazyVim helpers: lazygit + tree-sitter CLI"
+if has lazygit; then ok "lazygit already installed"
+elif has go; then go install github.com/jesseduffield/lazygit@latest && ok "lazygit -> ~/go/bin"
+else warn "go not on PATH, lazygit skipped"; fi
+if has tree-sitter; then ok "tree-sitter already installed"
+else npm install -g tree-sitter-cli >/dev/null && ok "tree-sitter-cli"; fi
+
 step "lazydocker"
 if has lazydocker; then ok "already installed"; else
   curl -fsSL https://raw.githubusercontent.com/jesseduffield/lazydocker/master/scripts/install_update_linux.sh | DIR="$HOME/.local/bin" bash

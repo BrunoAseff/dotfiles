@@ -20,7 +20,7 @@ cd ~/Repos/dotfiles
 | ---------- | ----------------------------------------------------------------------------- | ------ |
 | `repos`    | Third-party apt repos + signing keys, Dux and OBS PPAs (sudo)                 | `scripts/setup-apt-repos.sh` |
 | `packages` | apt packages from `packages/apt.txt`, snaps from `packages/snap.txt` (sudo)   | `scripts/install-packages.sh` |
-| `tools`    | nvm + Node + pnpm, Starship, Go + lsd (webi), lazydocker, Claude Code, Zed, Nerd Fonts | `scripts/install-dev-tools.sh` |
+| `tools`    | nvm + Node + pnpm, Starship, Go + lsd (webi), lazygit + tree-sitter CLI, lazydocker, Claude Code, Zed, Nerd Fonts | `scripts/install-dev-tools.sh` |
 | `link`     | Symlinks configs into `$HOME`; existing files go to `~/.dotfiles-backup/<date>/` | `scripts/link.sh` |
 | `vscode`   | Installs the extensions in `vscode/extensions.txt`                            | `scripts/install-vscode-extensions.sh` |
 | `gnome`    | Loads GNOME + extension settings with `dconf`                                 | `scripts/gnome.sh load` |
@@ -85,6 +85,7 @@ git diff              # review — nothing sensitive should show up
 │   └── dconf/                  interface, keybindings, mutter, input, peripherals, dock
 ├── vscode/                     settings.json + extensions.txt
 ├── zed/settings.json
+├── nvim/                       LazyVim config (whole folder linked to ~/.config/nvim)
 ├── claude/settings.json        Claude Code
 └── codex/config.toml           Codex (portable sections only)
 ```
@@ -93,7 +94,7 @@ git diff              # review — nothing sensitive should show up
 
 | Linked (live, edits go to the repo)                     | Copied once (refresh with `dump.sh`)          |
 | ------------------------------------------------------- | --------------------------------------------- |
-| bash, zsh, git, starship, ghostty, niri, dms.service, autostart, VS Code, Zed, Claude Code | `~/.config/dms/*.json`, `~/.codex/config.toml`, GNOME dconf |
+| bash, zsh, git, starship, ghostty, niri, dms.service, autostart, VS Code, Zed, Neovim, Claude Code | `~/.config/dms/*.json`, `~/.codex/config.toml`, GNOME dconf |
 
 ## Desktop
 
@@ -170,6 +171,11 @@ bar, dock, launcher, notifications, lock screen and wallpaper-based theming (mat
   AI features off.
   `scripts/install-vscode-extensions.sh cursor` installs the same list into Cursor.
 - **Zed**: VS Code keymap, Ayu Dark, AI agent off, same file associations as VS Code.
+- **Neovim**: [LazyVim](https://www.lazyvim.org/) starter. Extras are listed in `nvim/lazyvim.json`
+  (TypeScript, ESLint, Prettier, Tailwind, Python, Go, Rust, Kotlin, Docker, JSON, YAML, TOML,
+  Markdown); own tweaks in `nvim/lua/config/` and `nvim/lua/plugins/`. Plugin versions are pinned
+  in `nvim/lazy-lock.json`. The first `nvim` start installs the plugins, Mason tools and Treesitter
+  parsers. Needs `ripgrep`, `fd-find`, `fzf`, `wl-clipboard` (apt) and `lazygit`, `tree-sitter` (`tools` step).
 
 ## Manual steps
 

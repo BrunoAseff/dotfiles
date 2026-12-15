@@ -17,6 +17,10 @@ httpie
 inotify-tools
 just
 neovim
+ripgrep
+fd-find
+fzf
+wl-clipboard          # system clipboard for Neovim on Wayland/niri
 net-tools
 pkg-config
 traceroute

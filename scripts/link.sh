@@ -29,6 +29,7 @@ LINKS=(
   "autostart/org.kde.kdeconnect.daemon.desktop     $HOME/.config/autostart/org.kde.kdeconnect.daemon.desktop"
   "vscode/settings.json         $HOME/.config/Code/User/settings.json"
   "zed/settings.json            $HOME/.config/zed/settings.json"
+  "nvim                         $HOME/.config/nvim"
   "claude/settings.json         $HOME/.claude/settings.json"
 )
 
